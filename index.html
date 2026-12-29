@@ -97,6 +97,54 @@
     .card { padding:10px 10px 14px; border-radius:22px; } .card b { font-size:15px; margin-top:8px; } .card small { font-size:11px; }
   }
 
+
+  /* Collector's album refresh */
+  #home { padding:38px 16px 54px; }
+  #home h1 { margin-bottom:4px; }
+  .home-tagline { margin:4px 0 18px; padding:8px 18px; border-radius:99px; color:#94628f; background:rgba(255,255,255,.68); border:1px solid white; font-size:12px; font-weight:800; letter-spacing:1px; box-shadow:0 5px 16px #c78dc51c; }
+  .collection-hero { position:relative; width:min(100%,980px); min-height:156px; margin:0 auto 18px; padding:22px 26px 18px; overflow:hidden; border:2px solid rgba(255,255,255,.9); border-radius:30px; background:linear-gradient(112deg,#ffb9d5 0%,#e9caff 55%,#c7eaff 100%); box-shadow:0 14px 34px rgba(176,111,177,.18); }
+  .collection-hero:before,.collection-hero:after { content:""; position:absolute; border-radius:50%; background:rgba(255,255,255,.22); pointer-events:none; }
+  .collection-hero:before { width:190px;height:190px;right:90px;top:-105px; }
+  .collection-hero:after { width:120px;height:120px;right:-24px;bottom:-72px; }
+  .hero-copy { position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:70%; }
+  .hero-kicker { color:#a34d87;font-size:9px;font-weight:1000;letter-spacing:2.5px; }
+  .hero-copy strong { color:#713d7b;font-size:clamp(20px,3vw,28px);font-weight:1000;letter-spacing:1px;text-shadow:0 2px #fff8; }
+  .hero-copy small { color:#805d8a;font-size:12px;font-weight:700; }
+  .hero-mascot { position:absolute;right:8%;top:8px;font-size:86px;line-height:1;transform:rotate(8deg);filter:drop-shadow(0 9px 7px #9a5c9630); }
+  .hero-mascot i,.hero-mascot b { position:absolute;font-style:normal;color:#fff;font-size:20px;text-shadow:0 2px 8px #d96ba8; }
+  .hero-mascot i {right:-8px;top:5px}.hero-mascot b {left:-12px;bottom:5px}
+  .collection-progress { position:relative;z-index:1;margin-top:14px;max-width:520px; }
+  .collection-progress>div:first-child {display:flex;justify-content:space-between;align-items:center;color:#744b80;font-size:11px;font-weight:900}
+  .collection-progress strong {font-size:16px;color:#713d7b}.collection-progress em {font-size:11px;font-style:normal;opacity:.6}
+  .progress-track {height:8px;margin-top:6px;border-radius:99px;background:#ffffff80;overflow:hidden;box-shadow:inset 0 1px 3px #8e5c8b20}
+  .progress-track i {display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff5d9e,#ffb65e);box-shadow:0 1px 7px #ff5d9e66;transition:width .35s}
+  .collection-progress>small {display:block;margin-top:5px;color:#805d8a;font-size:10px;font-weight:700}
+  .category-nav {position:sticky;top:8px;z-index:8;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:min(100%,980px);margin:0 auto 28px;padding:8px;border:1px solid #fff;background:rgba(255,255,255,.76);border-radius:22px;box-shadow:0 8px 22px #9869a01c;backdrop-filter:blur(14px)}
+  .category-nav button {padding:9px 15px;border-radius:99px;background:transparent;color:#80618b;font-size:12px;font-weight:900;white-space:nowrap;transition:.18s}
+  .category-nav button.active {color:white;background:linear-gradient(110deg,#ff75aa,#b78be9);box-shadow:0 4px 12px #e17cb655}
+  #home section {scroll-margin-top:80px}
+  #home h2 {font-weight:1000}
+  .card {position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.96)!important;background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,246,252,.72))!important;box-shadow:0 8px 22px rgba(139,91,153,.11),inset 0 1px white!important}
+  .card .thumb {position:relative;border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px #fff8,0 5px 15px #9e7eb01c;background-color:#fff2f8!important}
+  .card b {color:#65466f;font-weight:1000}
+  .card .played-mark {position:absolute;right:15px;top:15px;padding:5px 8px;border-radius:99px;background:#ff6fa6;color:white;font-size:10px;font-weight:900;box-shadow:0 3px 9px #d76b9c44}
+  .card .card-sub {margin-top:4px;color:#a083aa;font-size:10px;font-weight:700}
+  .card[hidden],#home section[hidden] {display:none!important}
+  @media(max-width:640px) {
+    #home {padding:calc(24px + env(safe-area-inset-top)) 13px calc(28px + env(safe-area-inset-bottom))}
+    #home h1 {font-size:32px;letter-spacing:3px}
+    .home-tagline {font-size:10px;margin-bottom:14px}
+    .collection-hero {min-height:156px;padding:18px 16px 14px;border-radius:24px}
+    .hero-copy {max-width:74%}.hero-copy strong {font-size:21px}.hero-copy small {font-size:10px;max-width:230px;line-height:1.5}
+    .hero-mascot {right:3%;top:17px;font-size:65px}
+    .collection-progress {margin-top:15px;max-width:76%}
+    .category-nav {top:4px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin-bottom:24px;padding:7px;border-radius:18px;scrollbar-width:none}
+    .category-nav::-webkit-scrollbar {display:none}
+    .category-nav button {padding:9px 12px;font-size:11px}
+    #home section {margin-bottom:28px}
+    .card .thumb {border-radius:17px}
+  }
+
   /* Candy-pop visual refresh */
   :root {
     --ink:#57365f; --pill:rgba(255,255,255,.72); --line:rgba(255,255,255,.92);
@@ -222,6 +270,15 @@
 </div>
 <div id="home">
   <h1>软软捏捏屋</h1>
+  <div class="home-tagline">🍬 今天也要软乎乎 · 挑一只喜欢的捏捏吧 ✨</div>
+  <div class="collection-hero">
+    <div class="hero-copy"><span class="hero-kicker">SQUISHY COLLECTION</span><strong>今天想捏哪一只？</strong><small>收集软乎乎的小快乐，每一次按压都是治愈时刻。</small></div>
+    <div class="hero-mascot" aria-hidden="true">🧸<i>✦</i><b>♡</b></div>
+    <div class="collection-progress"><div><span>我的捏捏图鉴</span><strong><span id="playedCount">0</span><em> / <span id="totalCount">0</span></em></strong></div><div class="progress-track"><i id="progressFill"></i></div><small id="progressText">开启你的第一只捏捏吧！</small></div>
+  </div>
+  <nav class="category-nav" aria-label="捏捏分类">
+    <button class="active" data-filter="all">✨ 全部</button><button data-filter="脆皮捏捏">🍪 脆皮</button><button data-filter="球皮捏捏">🫧 球皮</button><button data-filter="气泡捏捏">🥤 气泡</button><button data-filter="其他">🌈 其他</button><button data-filter="played">💗 玩过的</button>
+  </nav>
   <section>
     <h2>脆皮捏捏</h2>
     <div class="grid big">
@@ -3185,7 +3242,46 @@ function enterToy(el) {
     camera.position.sub(controls.target).multiplyScalar(1 / Math.min(1.2, 0.93 / e)).add(controls.target); controls.update();
   }
 }
-for (const el of document.querySelectorAll('.card[data-toy]')) el.onclick = () => enterToy(el);
+
+// 图鉴：记录玩过的捏捏，并支持分类筛选；数据保存在本机浏览器。
+const PLAYED_KEY = 'squishy-played-v1';
+let playedToys = new Set();
+try { playedToys = new Set(JSON.parse(localStorage.getItem(PLAYED_KEY) || '[]')); } catch(e) {}
+const toyCards = [...document.querySelectorAll('.card[data-toy]')];
+const navButtons = [...document.querySelectorAll('.category-nav button')];
+const totalCountEl = document.getElementById('totalCount');
+const playedCountEl = document.getElementById('playedCount');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+totalCountEl.textContent = toyCards.length;
+function refreshAlbum() {
+  const n = toyCards.filter(c => playedToys.has(c.dataset.toy)).length;
+  playedCountEl.textContent = n;
+  progressFill.style.width = (n / Math.max(1,toyCards.length) * 100) + '%';
+  progressText.textContent = n === 0 ? '开启你的第一只捏捏吧！' : n === toyCards.length ? '太厉害啦！你已经集齐全部捏捏 ✨' : '已经解锁 ' + n + ' 只，再去发现下一只吧！';
+  toyCards.forEach(c => {
+    const b = c.querySelector('b');
+    let mark = c.querySelector('.played-mark');
+    if (playedToys.has(c.dataset.toy)) {
+      if (!mark) { mark = document.createElement('span'); mark.className = 'played-mark'; mark.textContent = '✓ 玩过'; c.appendChild(mark); }
+    } else if (mark) mark.remove();
+  });
+}
+function applyAlbumFilter(filter) {
+  toyCards.forEach(c => {
+    const section = c.closest('section');
+    const category = section.querySelector('h2').childNodes[0].textContent.trim();
+    c.hidden = filter === 'played' ? !playedToys.has(c.dataset.toy) : filter !== 'all' && category !== filter;
+  });
+  document.querySelectorAll('#home section').forEach(section => {
+    section.hidden = ![...section.querySelectorAll('.card')].some(c => !c.hidden);
+  });
+  navButtons.forEach(b => b.classList.toggle('active',b.dataset.filter === filter));
+}
+navButtons.forEach(b => b.addEventListener('click',() => applyAlbumFilter(b.dataset.filter)));
+refreshAlbum();
+
+for (const el of document.querySelectorAll('.card[data-toy]')) el.onclick = () => { playedToys.add(el.dataset.toy); try { localStorage.setItem(PLAYED_KEY, JSON.stringify([...playedToys])); } catch(e) {} refreshAlbum(); enterToy(el); };
 document.getElementById('reset').onclick = () => {        // 重置：当前这只恢复成全新的，视角也回正
   loadToy(toyName); homeCam();
 };
