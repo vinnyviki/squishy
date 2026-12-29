@@ -225,8 +225,10 @@ let feel = FEELS.bouncy, feelName = 'bouncy', toyName = 'cake', tool = 'poke';
 
 /* ───────────────────────── 渲染基础 ───────────────────────── */
 const canvas = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 3));      // 手机屏幕的像素密度常常是 3 倍；以前封顶在 2 倍，画面是放大显示的，所以发糊
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+// 移动端优先保证稳定帧率：DPR=3 会让像素处理量接近 DPR=2 的 2.25 倍；2 倍仍足够清晰，桌面端保留更高精度。
+const renderDpr = Math.min(devicePixelRatio || 1, coarse ? 2 : 2.5);
+renderer.setPixelRatio(renderDpr);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
@@ -244,7 +246,7 @@ camera.position.set(0, 1.9, 5.9);
 const key = new THREE.DirectionalLight(0xfff4ea, 2.2);
 key.position.set(-2.5, 5, 3.5);
 key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+key.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
 Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 12 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 5;
 scene.add(key);
