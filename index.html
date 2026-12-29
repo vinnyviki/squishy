@@ -125,7 +125,7 @@
   #home section {scroll-margin-top:80px}
   #home h2 {font-weight:1000}
   .card {position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.96)!important;background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,246,252,.72))!important;box-shadow:0 8px 22px rgba(139,91,153,.11),inset 0 1px white!important}
-  .card .thumb {position:relative;border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px #fff8,0 5px 15px #9e7eb01c;background-color:#fff2f8!important}
+  .card .thumb {position:relative;border:1px solid rgba(255,255,255,.98);box-shadow:inset 0 0 0 1px #fff9,0 7px 20px #c17fa52b;background-color:#fff7fb!important;background-image:radial-gradient(ellipse at 50% 38%,#ffffff 0%,#fff7fb 58%,#fce8f3 100%);background-blend-mode:normal;}
   .card b {color:#65466f;font-weight:1000}
   .card .played-mark {position:absolute;right:15px;top:15px;padding:5px 8px;border-radius:99px;background:#ff6fa6;color:white;font-size:10px;font-weight:900;box-shadow:0 3px 9px #d76b9c44}
   .card .card-sub {margin-top:4px;color:#a083aa;font-size:10px;font-weight:700}
@@ -3138,7 +3138,7 @@ function loadToy(name) {
 // ── 首页：每只捏捏先各渲染一张缩略图，点卡片进去玩，“全部捏捏”回到首页 ──
 // 缩略图一张要算一秒左右（要建一遍蜡壳），捏捏多了以后不能再一口气全算完才显示页面：
 // 页面先出来，缩略图在首页上一张一张补；算好的存在浏览器里，下次打开直接用。
-const THUMB_KEY = 'nie-thumbs-' + (document.querySelector('script[type="module"]')?.textContent.length || 0);     // 代码一改，旧缩略图就作废
+const THUMB_KEY = 'nie-thumbs-vivid-v2-' + (document.querySelector('script[type="module"]')?.textContent.length || 0);     // 代码一改，旧缩略图就作废
 function makeThumbs() {
   let cache = {};
   try { cache = JSON.parse(localStorage.getItem(THUMB_KEY) || '{}'); } catch (e) {}
@@ -3157,8 +3157,25 @@ function makeThumbs() {
     if (TOYS[el.dataset.toy].top) { camera.position.set(0, 4.2, 4.0); camera.lookAt(0, 0.25, 0); }
     loadToy(el.dataset.toy);
     if (TOYS[el.dataset.toy].fluid) { for (let i = 0; i < 60; i++) slimeStep(); slimeSurface(); }
+    // 缩略图专用的明亮棚拍光：只在这一帧临时增强，不改变实际游戏中的材质与物理表现
+    const oldExposure = renderer.toneMappingExposure;
+    const oldEnv = scene.environmentIntensity;
+    const oldKey = key.intensity, oldRim = rim.intensity;
+    renderer.toneMappingExposure = 1.22;
+    scene.environmentIntensity = 1.12;
+    key.intensity = 2.65; rim.intensity = 1.18;
     renderer.render(scene, camera);
-    g.clearRect(0, 0, 420, 420); g.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, 420, 420);
+    renderer.toneMappingExposure = oldExposure;
+    scene.environmentIntensity = oldEnv;
+    key.intensity = oldKey; rim.intensity = oldRim;
+    // 奶油白到淡粉的柔光底，再做轻量鲜艳度校正，避免模型看起来灰蒙蒙
+    g.clearRect(0, 0, 420, 420);
+    const bg = g.createRadialGradient(210, 150, 18, 210, 210, 300);
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.68, '#fff8fc'); bg.addColorStop(1, '#f9e8f3');
+    g.fillStyle = bg; g.fillRect(0, 0, 420, 420);
+    g.save(); g.filter = 'saturate(1.28) contrast(1.055) brightness(1.045)';
+    g.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, 420, 420);
+    g.restore();
     const u = tc.toDataURL(); cache[el.dataset.toy] = u;
     el.querySelector('.thumb').style.backgroundImage = `url(${u})`;
     if (todo.length) { setTimeout(step, 20); return; }
