@@ -345,7 +345,6 @@
     el.textContent = '加载失败：' + (e.message || '请检查网络（需要从 CDN 加载 three.js）');
   });
 </script>
-<script src="sounds.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1045,10 +1044,17 @@ for (const b of document.querySelectorAll('#feel button')) b.onclick = () => {
 const sfx = (() => {
   let ctx, squish, filter, noiseBuf, on = true;
   const btn = document.getElementById('sound');
-  btn.onclick = () => { on = !on; btn.textContent = on ? '🔊' : '🔇'; if (!on && squish) squish.gain.value = 0; if (!on && fizzGain) { fizzGain.gain.cancelScheduledValues(0); fizzGain.gain.value = 0; } };
+  btn.onclick = () => {
+    on = !on; btn.textContent = on ? '🔊' : '🔇';
+    if (on) { init(); if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }
+    else if (ctx) { if (squish) squish.gain.value = 0; if (fizzGain) { fizzGain.gain.cancelScheduledValues(0); fizzGain.gain.value = 0; } }
+  };
   function init() {
     if (ctx) return;
-    ctx = new AudioContext();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) { console.warn('当前浏览器不支持 Web Audio'); return; }
+    try { ctx = new AudioCtx({ latencyHint: 'interactive' }); }
+    catch (e) { try { ctx = new AudioCtx(); } catch (e2) { console.warn('音频初始化失败', e2); return; } }
     const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     noiseBuf = buf;
@@ -1111,7 +1117,7 @@ const sfx = (() => {
     }
   }
   return {
-    slimePress() { init(); ctx.resume(); quietUntil = ctx.currentTime + 0.45; },     // 真的史莱姆按下去是没声音的，只启动音频、不发声
+    slimePress() { init(); if (!ctx) return; if (ctx.state !== 'running') ctx.resume().catch(() => {}); quietUntil = ctx.currentTime + 0.45; },     // 真的史莱姆按下去是没声音的，只启动音频、不发声
     slimeRelease() {                      // 黏着拔出来的一串 + 最后一声“啵”
       if (!on || !ctx) return;
       if (grain('slime', 0.5, 0.45)) return;
@@ -1131,12 +1137,12 @@ const sfx = (() => {
       for (let i = 0; i < k; i++) bubble(ctx.currentTime + Math.random() * dt, 800 + Math.random() * 1800, 0.007 + Math.random() * 0.011, 0.03 + Math.random() * 0.05, 0.2 + Math.random() * 0.5);
     },
     get bubbles() { return bubbles; },
-    wake() { init(); if (ctx.state !== 'running') ctx.resume(); },
+    wake() { init(); if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); },
     get started() { return !!ctx; },
     revive() {                          // 扔掉旧的音频、重新建一套（必须在用户碰屏幕的那一下里调用）
       try { if (ctx) ctx.close(); } catch (e) {}
       ctx = null; wet = null; squish = null; filter = null; quietUntil = 0;
-      init(); if (ctx.state !== 'running') ctx.resume();
+      init(); if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
     },
     crack(count, snapped) {             // 蜡壳开裂：几下很短的高频“咔”，掉壳时更响一点
       if (!on || !ctx) return;
@@ -1193,7 +1199,7 @@ const sfx = (() => {
       for (let i = 0; i < k; i++) this.crack(0, false);
     },
     get _dbg() { return { ctx, wet }; },
-    press() { init(); ctx.resume(); pressAt = ctx.currentTime; },          // 硅胶：按下去不出声，只有手指离开的时候响一下
+    press() { init(); if (!ctx) return; if (ctx.state !== 'running') ctx.resume().catch(() => {}); pressAt = ctx.currentTime; },          // 硅胶：按下去不出声，只有手指离开的时候响一下
     release() {                         // 很短的一声；按得越久越响——快速点一下只有很轻的一声，按住半秒以上才是完整的音量
       if (!ctx) return;
       const k = Math.min(1, (ctx.currentTime - pressAt) / 0.55), v = 0.12 + 0.88 * k * k;
@@ -1215,7 +1221,8 @@ const sfx = (() => {
 let audioStale = false;
 document.addEventListener('visibilitychange', () => { if (document.hidden) audioStale = true; });
 addEventListener('pagehide', () => { audioStale = true; }); addEventListener('blur', () => { if (coarse) audioStale = true; });
-for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, () => {
+for (const ev of ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown']) addEventListener(ev, () => {
+  // iOS Safari 必须在真实用户手势里创建并唤醒 AudioContext
   if (audioStale && sfx.started) { audioStale = false; sfx.revive(); } else sfx.wake();
 }, { capture: true, passive: true });
 
@@ -3138,7 +3145,7 @@ function loadToy(name) {
 // ── 首页：每只捏捏先各渲染一张缩略图，点卡片进去玩，“全部捏捏”回到首页 ──
 // 缩略图一张要算一秒左右（要建一遍蜡壳），捏捏多了以后不能再一口气全算完才显示页面：
 // 页面先出来，缩略图在首页上一张一张补；算好的存在浏览器里，下次打开直接用。
-const THUMB_KEY = 'nie-thumbs-vivid-v2-' + (document.querySelector('script[type="module"]')?.textContent.length || 0);     // 代码一改，旧缩略图就作废
+const THUMB_KEY = 'nie-thumbs-vivid-v3-20261229'; // 固定版本号：强制废弃旧的灰蒙缩略图缓存
 function makeThumbs() {
   let cache = {};
   try { cache = JSON.parse(localStorage.getItem(THUMB_KEY) || '{}'); } catch (e) {}
