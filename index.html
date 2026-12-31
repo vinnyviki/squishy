@@ -1116,7 +1116,12 @@ const sfx = (() => {
       bubble(t0 + x * span + Math.random() * 0.012, f, 0.008 + Math.random() * 0.012, (0.05 + 0.07 * Math.random()) * (0.6 + 0.5 * strength), 0.25 + Math.random() * 0.5);
     }
   }
-  function preview() { if (!ctx || !on) return; blip(660, 990, 0.16, 0.12); }
+  function preview() {
+    if (!ctx || !on) return;
+    // 测试音采用短促、较响的双音，方便在手机扬声器上确认输出
+    blip(740, 980, 0.24, 0.18);
+    setTimeout(() => { if (ctx && on && ctx.state === 'running') blip(980, 740, 0.20, 0.16); }, 150);
+  }
   function touch(kind) {
     init(); if (!ctx || !on) return;
     const play = () => {
@@ -1130,7 +1135,11 @@ const sfx = (() => {
       else { osc(360, 210, 0.105, 0.13); osc(740, 480, 0.075, 0.045); }
     };
     pressAt = ctx.currentTime;
-    if (ctx.state !== 'running') ctx.resume().then(play).catch(() => {}); else play();
+    if (ctx.state !== 'running') {
+      // iOS Safari：resume 必须由当前 pointerdown 手势直接触发；恢复后立即播放
+      const resumed = ctx.resume();
+      if (resumed && typeof resumed.then === 'function') resumed.then(() => { if (ctx && ctx.state === 'running') play(); }).catch(() => {});
+    } else play();
   }
   return {
     touch, preview,
@@ -3162,7 +3171,7 @@ function loadToy(name) {
 // ── 首页：每只捏捏先各渲染一张缩略图，点卡片进去玩，“全部捏捏”回到首页 ──
 // 缩略图一张要算一秒左右（要建一遍蜡壳），捏捏多了以后不能再一口气全算完才显示页面：
 // 页面先出来，缩略图在首页上一张一张补；算好的存在浏览器里，下次打开直接用。
-const THUMB_KEY = 'nie-thumbs-v4-20261229'; // 固定版本号：强制废弃旧的灰蒙缩略图缓存
+const THUMB_KEY = 'nie-thumbs-v5-20261231'; // 固定版本号：强制废弃旧的灰蒙缩略图缓存
 function makeThumbs() {
   let cache = {};
   try { cache = JSON.parse(localStorage.getItem(THUMB_KEY) || '{}'); } catch (e) {}
@@ -3185,9 +3194,10 @@ function makeThumbs() {
     const oldExposure = renderer.toneMappingExposure;
     const oldEnv = scene.environmentIntensity;
     const oldKey = key.intensity, oldRim = rim.intensity;
-    renderer.toneMappingExposure = 1.22;
-    scene.environmentIntensity = 1.12;
-    key.intensity = 2.65; rim.intensity = 1.18;
+    // 缩略图此前过曝：降低棚拍光强，保留材质自身颜色与阴影层次
+    renderer.toneMappingExposure = 0.88;
+    scene.environmentIntensity = 0.62;
+    key.intensity = 1.55; rim.intensity = 0.62;
     renderer.render(scene, camera);
     renderer.toneMappingExposure = oldExposure;
     scene.environmentIntensity = oldEnv;
@@ -3197,7 +3207,7 @@ function makeThumbs() {
     const bg = g.createRadialGradient(210, 150, 18, 210, 210, 300);
     bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.68, '#fff8fc'); bg.addColorStop(1, '#f9e8f3');
     g.fillStyle = bg; g.fillRect(0, 0, 420, 420);
-    g.save(); g.filter = 'saturate(1.55) contrast(1.09) brightness(1.08)';
+    g.save(); g.filter = 'saturate(1.42) contrast(1.18) brightness(0.98)';
     g.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, 420, 420);
     g.restore();
     const u = tc.toDataURL(); cache[el.dataset.toy] = u;
